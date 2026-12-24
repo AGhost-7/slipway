@@ -22,13 +22,10 @@ jobs:
 
       - name: install podman
         run: |
-          set -exo pipefail
           sudo apt-get update
-          sudo apt-get install -y podman
-          sudo sed -i 's/unqualified-search-registries.*/unqualified-search-registries = ["docker.io"]/' /etc/containers/registries.conf
+          sudo apt-get install podman -y
           podman info
           podman run --rm -ti busybox true
-
 
       - name: run tests
         run: uv run pytest --capture=no
