@@ -19,7 +19,9 @@ from slipway.command_proxy.protocol import MessageType, encode, decode
 url = urlparse(sys.argv[1])
 allowed_commands = sys.argv[2:]
 
-log_file = os.environ["LOG_FILE"] if os.environ.get("LOG_FILE") is not None else sys.stdout
+
+log_file = open(os.environ["LOG_FILE"]) if os.environ.get("LOG_FILE") is not None else sys.stdout
+
 
 def log(*args: Any, **kwargs: Any) -> None:
     print(*args, **kwargs, file=log_file, flush=True)
