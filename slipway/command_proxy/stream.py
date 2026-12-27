@@ -70,7 +70,7 @@ async def run_as_daemon(func, *args):
         raise exc.args[0]
 
 
-def protect_standard_streams(stream):
+def protect_standard_streams(stream, *args) -> None:
     if stream._transport is None:
         return
     try:

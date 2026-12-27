@@ -4,10 +4,8 @@ set -eo pipefail
 
 read -p 'Version: ' version
 
-poetry version "$version"
-git add -A
-git commit -m "Release prep $version"
-git push origin HEAD
-git tag "$version"
-git push origin "$version"
-poetry publish --build
+uv version "$version" --no-sync
+git add pyproject.toml uv.lock
+git commit -m "Release $version"
+git tag -a "$version" -m "Release $version"
+git push origin HEAD "$version"

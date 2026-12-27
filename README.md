@@ -126,14 +126,33 @@ slipway start --network slirp4netns aghost7/devops:noble
 ## Developing
 Requirements:
 - python 3
-- poetry
+- [uv](https://docs.astral.sh/uv/)
 
-Install dependencies:
+Install dependencies (uses the Python version pinned in `.python-version`):
 ```
-poetry install
+uv sync
 ```
 
 Run tests:
 ```
-poetry run pytest
+uv run pytest
 ```
+
+## Releasing
+Publishing to PyPI is automated by `.github/workflows/publish.yml` when a tag
+matching the version in `pyproject.toml` is pushed. Both `0.14.0` and `v0.14.0`
+tag formats are supported.
+
+To cut a release, run:
+```sh
+./publish.sh
+```
+This bumps the version in `pyproject.toml` and `uv.lock`, commits, creates an
+annotated tag, and pushes the commit and tag. CI then runs the test suite,
+builds the sdist and wheel with `uv build`, publishes them to PyPI via
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), and creates a
+GitHub release with the built distributions attached.
+
+One-time setup on PyPI: add a trusted publisher for `AGhost-7/slipway` with
+workflow filename `publish.yml` and environment `pypi`. No PyPI API token is
+stored in GitHub.
