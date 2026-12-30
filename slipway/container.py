@@ -143,9 +143,11 @@ class Container(object):
 
         for volume in self.volumes.list():
             arguments.append("--mount")
-            arguments.append(
-                "type=volume,source={},target={}".format(volume.name, volume.path)
-            )
+            mount = f"type=volume,source={volume.name},target={volume.path}"
+            if self.client.has_uidmap():
+                # Ensure the mounted volume is owned by the image user.
+                mount += ",chown=true"
+            arguments.append(mount)
             host_path = volume.host_path
             if host_path is not None:
                 mappings.append({"host": host_path, "container": volume.path})

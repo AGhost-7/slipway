@@ -89,6 +89,8 @@ def test_workdir_mapping(tmp_path: Path, image_fixture: str):
                 "-v",
                 f"{command_proxy.client_path}:/usr/bin/xdg-open-test",
                 "-v",
+                f"{Path(__file__).resolve().parent.parent}:/usr/local/lib/slipway",
+                "-v",
                 f"{tmp_path / 'slipway'}:/run/slipway",
                 "-e",
                 f"SLIPWAY_COMMAND_PROXY_URL={command_proxy.server_url}",
@@ -107,10 +109,11 @@ def test_workdir_mapping(tmp_path: Path, image_fixture: str):
 
 
 def test_signals(tmp_path):
+    ready_file = tmp_path / "ready"
     with start_command_proxy(
         tmp_path,
         "docker-compose",
-        f"trap 'echo 1 > {tmp_path}/sig_int' INT; sleep 1000",
+        f"trap 'echo 1 > {tmp_path}/sig_int; exit 0' INT; echo ready > {ready_file}; while true; do sleep 0.1; done",
     ) as command_proxy:
         print("proxy_url", command_proxy.bind_url)
         process = Popen(
@@ -122,6 +125,11 @@ def test_signals(tmp_path):
             stdout=PIPE,
             stderr=PIPE,
         )
+        # Wait until the proxied process has installed its signal handler.
+        deadline = time.time() + 10
+        while not ready_file.exists() and time.time() < deadline:
+            time.sleep(0.05)
+        assert ready_file.exists()
         print("signal.SIGINT", signal.SIGINT.value)
         # process.send_signal(signal.SIGINT.value)
         os.kill(process.pid, signal.SIGINT.value)

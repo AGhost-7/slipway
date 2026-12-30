@@ -13,6 +13,7 @@ class FakeArgs(object):
         self.workspace = workspace
         self.runtime = client.runtime
         self.cache_directory = cache_directory
+        self.unshare_workspace = False
 
 
 def test_initialize(tmp_path, image_fixture):

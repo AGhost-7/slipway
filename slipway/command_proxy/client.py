@@ -18,6 +18,7 @@ try:
     from .stream import create_standard_streams
     from .protocol import MessageType, encode, decode, ConnectionClosedException
 except (ModuleNotFoundError, ImportError):
+    sys.path.append(str(Path(__file__).resolve().parent.parent))
     sys.path.append("/usr/local/lib/slipway/slipway")
     from command_proxy.stream import create_standard_streams  # type: ignore
     from command_proxy.protocol import MessageType, encode, decode, ConnectionClosedException  # type: ignore

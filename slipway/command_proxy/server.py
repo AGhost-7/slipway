@@ -20,7 +20,11 @@ url = urlparse(sys.argv[1])
 allowed_commands = sys.argv[2:]
 
 
-log_file = open(os.environ["LOG_FILE"]) if os.environ.get("LOG_FILE") is not None else sys.stdout
+log_file = (
+    open(os.environ["LOG_FILE"], "a")
+    if os.environ.get("LOG_FILE") is not None
+    else sys.stdout
+)
 
 
 def log(*args: Any, **kwargs: Any) -> None:
@@ -111,7 +115,7 @@ async def client_connected(reader: StreamReader, writer: StreamWriter):
         else:
             if sys.platform == "darwin":
                 (command, args) = translate_darwin_call(command, args)
-            log('creating subprocess with $XAUTHORITY', os.environ.get("XAUTHORITY"))
+            log("creating subprocess with $XAUTHORITY", os.environ.get("XAUTHORITY"))
             process = await asyncio.create_subprocess_exec(
                 command,
                 *args,

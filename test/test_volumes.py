@@ -9,6 +9,7 @@ class FakeArgs(object):
     def __init__(self, image):
         self.image = image
         self.runtime = client.runtime
+        self.unshare_workspace = False
 
 
 def test_volumes_init(image_fixture):

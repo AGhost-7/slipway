@@ -79,6 +79,6 @@ def test_strace(container_fixture):
 
 def test_nmap(container_fixture):
     output = client.exec_container(
-        container_fixture, ["sudo", "nmap", "-p", "81", "jenkins.jonathan-boudreau.com"]
+        container_fixture, ["sudo", "nmap", "-p", "81", "127.0.0.1"]
     )
     assert "closed" in output

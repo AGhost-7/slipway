@@ -1,4 +1,4 @@
-from subprocess import Popen, DEVNULL, PIPE, check_output
+from subprocess import Popen, DEVNULL, PIPE, check_output, CalledProcessError
 import os
 from os import path
 from pathlib import Path
@@ -57,7 +57,7 @@ class CommandProxy(object):
                 check_output(["ps", "-p", str(pid), "-o", "args="]), "utf8"
             )
             return str(self.server_script) in process_command
-        except OSError:
+        except (OSError, CalledProcessError):
             return False
 
     def _remove_file(self, file):
@@ -67,7 +67,7 @@ class CommandProxy(object):
             pass
 
     def _start_process(self, env, foreground):
-        args = ["python3", self.server_script, self.bind_url] + self._commands
+        args = [sys.executable, str(self.server_script), self.bind_url] + self._commands
         args_text = " ".join([str(arg) for arg in args])
         logging.debug(f"starting with {args_text}")
 
@@ -86,7 +86,7 @@ class CommandProxy(object):
                 stderr=DEVNULL,
                 env={
                     **env,
-                    "LOGF_ILE": self._log_file,
+                    "LOG_FILE": str(self._log_file),
                 },
                 # Makes the subprocess its own parent, prevents the process
                 # from becoming defunct once it exits.
